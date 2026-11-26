@@ -75,11 +75,11 @@ Numbers are taken from the saved notebook outputs.
 | Data | Method and library | Outcome |
 | --- | --- | --- |
 | Finite-difference density | Pointwise SINDy, conservative library | $\hat\kappa=0.999918$, $\hat D=0.999975$ (true values 1) |
-| Finite-difference density | Pointwise SINDy, library with algebraically dependent terms | Individual coefficients are not unique (0.377, 0.377, 0.623), but the equivalent coefficients of $\rho$ and $x\rho_x$ are 0.99994 and 0.99992 |
+| Finite-difference density | Pointwise SINDy, library with linearly dependent terms | Individual coefficients are not unique (0.377, 0.377, 0.623), but the equivalent coefficients of $\rho$ and $x\rho_x$ are 0.99994 and 0.99992 |
 | Euler-Maruyama histograms, 60,000 paths, bin width 0.1 (`week_5.ipynb`) | Pointwise SINDy, 6-term library | Wrong support: all six candidate terms are selected, with $\hat\kappa=0.315$ and $\hat D=0.0075$ (true values 1). Weak SINDy on the same histograms ($K=1000$, 10% width) selects only the two OU terms, with $\hat\kappa=0.965$ and $\hat D=0.961$ |
 | Euler-Maruyama histograms, 60,000 paths, bin width 0.2 (one dataset, seed 319; `week_7_em.ipynb`) | Weak SINDy, 25% test-function width | Correct support in 12/12 settings (weak-subdomain seeds 319, 801, 2002 and $K=100,250,500,750$) for both the 5- and 15-term libraries; relative coefficient error 0.15-1.5% |
 | Same data | Weak SINDy, 10% width | Correct support in 6/12 settings (5-term library) and 0/12 (15-term library) |
-| Same data | Weak SINDy, 15-term library, 75% width | Median relative weak residual $5.4\times10^{-4}$, about 100 times smaller than at 25%, yet correct support in 0/12 settings: a small residual does not certify the PDE |
+| Same data | Weak SINDy, 75% width | Correct support in 0/12 settings for the 15-term library. At $K=100$ and $250$, where the 5-term library selects exactly the two OU terms, the 15-term fits to the same weak equations keep 13-14 terms with relative weak residuals 8.5-10.4 times smaller (median about 9): a small residual does not certify the PDE |
 | Camera errors (clean, motion blur, localisation noise, both) | Weak SINDy, $K=500$, 25% width, both libraries | Correct support in all four conditions; identified $D$ = 1.017, 1.003, 1.039, 1.025 against camera-aware references 1.000, 0.987, 1.020, 1.007 |
 
 ![Exact, finite-difference and Euler-Maruyama densities at t = 0.5](figures/ou_density_comparison.png)
@@ -99,7 +99,7 @@ Numbers are taken from the saved notebook outputs.
 - Pointwise SINDy accurately recovers the OU equation from smooth exact and finite-difference densities.
 - Pointwise differentiation strongly amplifies bin-to-bin fluctuations in Euler-Maruyama histograms. Weak integration restores the correct two-term support for a suitably chosen weak domain and candidate library.
 - The number of weak equations $K$ and the support width of the test functions must be selected jointly. A small residual alone does not guarantee the correct PDE.
-- Algebraically dependent candidate terms can make individual coefficients non-identifiable even when the combined expression is correct. Compact conservative libraries are preferable when the structure is known.
+- Linearly dependent candidate terms can make individual coefficients non-identifiable even when the combined expression is correct. Compact conservative libraries are preferable when the structure is known.
 - In the Week 9 test with $\Delta t_{\rm cam}=0.04$, $\widetilde\sigma=0.5$, $K=500$, and 25% requested full widths, Weak SINDy selects the correct OU operator support for clean, motion-blurred, localisation-only, and combined observations in both the 5- and 15-candidate libraries.
 - Camera errors do not leave the observed density unchanged. In the linear-Gaussian OU setting they preserve the two-term OU structure but alter the effective diffusion coefficient. The Week 9 coefficients should therefore be compared with a camera-aware reference as well as with the underlying physical value $D=1$.
 
@@ -108,7 +108,7 @@ These results demonstrate robustness within the tested regime; they are not yet 
 ## My contribution
 
 - Implemented the finite-difference solver with zero-flux ghost-point boundaries (`ou_fd.py`) and the Euler-Maruyama simulator and histogram-density constructor (`ou_em.py`), and validated both against the exact OU density.
-- Designed and ran the identification experiments: pointwise vs weak SINDy; conservative, expanded and algebraically dependent libraries; sweeps over $K$, test-function width and weak-subdomain seeds; trajectory-level camera-error models.
+- Designed and ran the identification experiments: pointwise vs weak SINDy; conservative, expanded and linearly dependent libraries; sweeps over $K$, test-function width and weak-subdomain seeds; trajectory-level camera-error models.
 - Analysed the non-identifiability of the mixed library and compared recovered coefficients with a camera-aware reference based on Berglund (2010).
 - Wrote the finite-difference derivation in `FD_OU/` and the poster.
 
